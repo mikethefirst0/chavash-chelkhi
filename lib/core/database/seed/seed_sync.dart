@@ -4,8 +4,8 @@ import '../app_database.dart';
 import 'lemma.dart';
 
 const kSeedContentVersionKey = 'seed_content_version';
-const kBundledSeedContentVersion = '9';
-const expectedSeedLessonCount = 112;
+const kBundledSeedContentVersion = '10';
+const expectedSeedLessonCount = 142;
 const expectedSeedLastCheckpointId = 107;
 const expectedSeedTipCount = 24;
 const expectedSeedMinPlfCount = 450;

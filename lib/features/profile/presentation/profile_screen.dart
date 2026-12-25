@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import '../../../core/backup/qr_frames.dart';
+import 'qr_transfer.dart';
+
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +16,7 @@ import '../../habit/domain/achievements.dart';
 import '../../habit/domain/habit_policy.dart';
 import '../../lessons/data/lesson_repository.dart';
 import '../../speech/data/speech_model_manager.dart';
+import '../../tutor/tutor_settings.dart';
 
 /// Learner profile: micro-habits, daily goal selector, progress, achievements,
 /// offline speech models, and harmony guide.
@@ -71,6 +75,20 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 12),
           ],
           const _BackupCard(),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.forum_outlined),
+              title: const Text('ИИ-репетитор'),
+              subtitle: Text(
+                Platform.isAndroid
+                    ? 'Модель на телефоне или сервер'
+                    : 'Сервер, модель и ключ API',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => editTutor(context),
+            ),
+          ),
           const SizedBox(height: 12),
           const _OfflineSpeechCard(),
           const SizedBox(height: 12),
@@ -319,7 +337,7 @@ class _OfflineSpeechCardState extends ConsumerState<_OfflineSpeechCard> {
         builder: (ctx) => AlertDialog(
           title: Text('Скачать ${spec.displayName}?'),
           content: Text(
-            'Размер ~${spec.approxSizeMb} МБ. Рекомендуется подключение по Wi-Fi.',
+            'Размер ~${spec.approxSizeMb} МБ. Рекомендуется Wi-Fi.\n\nПри скачивании из России может понадобиться VPN. После установки модель работает офлайн.',
           ),
           actions: [
             TextButton(
@@ -405,6 +423,9 @@ class _OfflineSpeechCardState extends ConsumerState<_OfflineSpeechCard> {
             ),
             const Text(
               'Модели скачиваются по желанию. Без них всё работает в текстовом режиме.',
+            ),
+            const Text(
+              'Из России для загрузки моделей может понадобиться VPN. Включите его перед скачиванием. Для занятий он не нужен.',
             ),
             Wrap(
               spacing: 8,
@@ -602,6 +623,45 @@ class _BackupCardState extends ConsumerState<_BackupCard> {
     }
   }
 
+  Future<void> _qr(bool send) async {
+    setState(() => _busy = true);
+    Directory? temp;
+    try {
+      final service = ref.read(progressBackupServiceProvider);
+      temp = await (await getTemporaryDirectory()).createTemp('cv_qr_');
+      final file = File('${temp.path}/progress.json');
+      List<String>? frames;
+      if (send) {
+        await service.exportToFile(file);
+        frames = progressFrames(await file.readAsBytes());
+      }
+      if (!mounted) return;
+      final bytes = await Navigator.of(context, rootNavigator: true)
+          .push<List<int>>(
+            MaterialPageRoute(builder: (_) => QrTransfer(frames: frames)),
+          );
+      if (!send && bytes != null && mounted) {
+        await file.writeAsBytes(bytes, flush: true);
+        await _restore(file);
+      }
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'QR-перенос недоступен или копия слишком велика. Используйте файл JSON.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      if (temp != null && await temp.exists()) {
+        await temp.delete(recursive: true);
+      }
+    }
+  }
+
   Future<void> _restore(File file) async {
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -683,6 +743,24 @@ class _BackupCardState extends ConsumerState<_BackupCard> {
           spacing: 10,
           children: [
             Text('Перенос прогресса', style: text.titleMedium),
+            const Text('Без интернета · анимированный QR-код'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: _busy ? null : () => _qr(true),
+                  icon: const Icon(Icons.qr_code),
+                  label: const Text('Показать QR'),
+                ),
+                if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS)
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : () => _qr(false),
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: const Text('Принять QR'),
+                  ),
+              ],
+            ),
             const Text(
               'Сохраните JSON на устройстве и передайте файл по Bluetooth или USB. На втором телефоне выберите «Загрузить из файла». Файл не зашифрован.',
             ),

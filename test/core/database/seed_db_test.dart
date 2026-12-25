@@ -121,29 +121,32 @@ void main() {
     });
 
     test(
-      'loads 105 lessons plus 7 checkpoints and preserves all FSRS states',
+      'loads 135 lessons plus 7 checkpoints and preserves all FSRS states',
       () async {
         final lessons = await (db.select(
           db.lessons,
         )..orderBy([(l) => OrderingTerm.asc(l.id)])).get();
-        expect(lessons, hasLength(112));
+        expect(lessons, hasLength(142));
         final regular = lessons.where((l) => !l.isModuleCheckpoint).toList();
-        expect(regular, hasLength(105));
+        expect(regular, hasLength(135));
         expect(
           regular.map((l) => l.orderIndex).toSet(),
-          containsAll(List.generate(105, (i) => i + 1)),
+          containsAll(List.generate(135, (i) => i + 1)),
         );
-        expect(regular.map((l) => l.title).toSet(), hasLength(105));
+        expect(regular.map((l) => l.title).toSet(), hasLength(135));
         expect(
           regular.skip(35).map((l) => l.grammarTextRu).toSet(),
-          hasLength(70),
+          hasLength(100),
         );
 
         final lessonRepo = LessonRepository(db);
         final allTexts = <String>[];
 
         for (final lesson in lessons) {
-          expect(lesson.level, anyOf('A0', 'A1', 'A2', 'B1'));
+          expect(
+            lesson.level,
+            anyOf('A0', 'A1', 'A2', 'B1', 'B1+', 'B2', 'C1'),
+          );
 
           final detail = await lessonRepo.getLesson(lesson.id);
           expect(detail, isNotNull);
@@ -298,13 +301,13 @@ void main() {
 
         expect(await needsSeedSync(target), isTrue);
         final report = await syncSeedIntoDatabase(target, db);
-        expect(report.lessonsInserted, 111);
+        expect(report.lessonsInserted, 141);
         expect(report.lessonsUpdated, 1);
         expect(report.tipsInserted, greaterThan(0));
         expect(await needsSeedSync(target), isFalse);
 
         // Verify all course entries and tips exist, and progress is preserved.
-        expect(await target.lessons.count().getSingle(), 112);
+        expect(await target.lessons.count().getSingle(), 142);
         expect(await target.humorTips.count().getSingle(), 24);
         final l1 = await (target.select(
           target.lessons,
@@ -519,7 +522,7 @@ void main() {
       );
 
       final report = await syncSeedIntoDatabase(db1, db);
-      expect(report.lessonsInserted, 111);
+      expect(report.lessonsInserted, 141);
       await db1.close();
 
       // Reopen the exact same WAL file on disk and verify persistence.
@@ -534,7 +537,7 @@ void main() {
       );
       addTearDown(db2.close);
 
-      expect(await db2.lessons.count().getSingle(), 112);
+      expect(await db2.lessons.count().getSingle(), 142);
       expect(
         await db2.getMeta(kSeedContentVersionKey),
         kBundledSeedContentVersion,

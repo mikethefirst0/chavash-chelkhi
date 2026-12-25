@@ -45,6 +45,10 @@ android {
     }
     buildTypes {
         release {
+            // Keep Room's reflective WorkDatabase implementation and LiteRT JNI
+            // entry points intact. Flutter still compiles Dart in AOT release mode.
+            isMinifyEnabled = false
+            isShrinkResources = false
             // Opt-in only for in-place updates of older local installations.
             signingConfig = if (localUpdate) signingConfigs.getByName("debug")
                 else signingConfigs.findByName("distribution")
@@ -60,4 +64,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
 }

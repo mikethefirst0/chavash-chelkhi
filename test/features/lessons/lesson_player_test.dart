@@ -100,14 +100,15 @@ void main() {
       expect(nextCourseLessonId(101), 6);
       expect(nextCourseLessonId(35), 107);
       expect(nextCourseLessonId(107), 201);
-      expect(nextCourseLessonId(270), isNull);
+      expect(nextCourseLessonId(270), 271);
+      expect(nextCourseLessonId(300), isNull);
       final path = <int>{};
       int? id = 1;
       while (id != null) {
         expect(path.add(id), isTrue);
         id = nextCourseLessonId(id);
       }
-      expect(path, hasLength(112));
+      expect(path, hasLength(142));
     });
 
     testWidgets('renders module checkpoint without Урок prefix', (

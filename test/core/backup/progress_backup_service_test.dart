@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:chuvash_chelkhe/app/theme/chuvash_tokens.dart';
 import 'package:chuvash_chelkhe/core/backup/progress_backup_service.dart';
+import 'package:chuvash_chelkhe/core/backup/qr_frames.dart';
 import 'package:chuvash_chelkhe/core/database/app_database.dart';
 import 'package:chuvash_chelkhe/core/providers.dart';
 import 'package:chuvash_chelkhe/features/habit/domain/habit_policy.dart';
@@ -72,6 +73,7 @@ void main() {
         now: DateTime.utc(2026, 6, 1, 12, 1),
       );
       await db1.setMeta('selected_stt_model', 'whisperTurbo');
+      await db1.setMeta('trainer.sets.v1', '{"test":["это книга."]}');
 
       final backupFile = File(p.join(tempDir.path, 'export.json'));
       final exportRes = await ProgressBackupService(db1)
@@ -79,6 +81,17 @@ void main() {
       expect(exportRes.completedLessons, 2);
       expect(exportRes.reviewLogsCount, 2);
       expect(backupFile.existsSync(), isTrue);
+      final original = await backupFile.readAsBytes();
+      final frames = progressFrames(original);
+      expect(frames.length, greaterThan(1));
+      final collector = ProgressCollector();
+      for (final frame in frames.reversed) {
+        expect(collector.add(frame), isTrue);
+        expect(collector.add(frame), isFalse);
+      }
+      final bytes = await collector.unpack();
+      expect(bytes, orderedEquals(original));
+      await backupFile.writeAsBytes(bytes);
       await db1.close();
 
       // Import into a brand-new WAL database (with existing lesson 5 progress
@@ -92,6 +105,7 @@ void main() {
           .importFromFile(backupFile, preImportSafetyFile: safetyFile);
       expect(importRes.completedLessons, 2);
       expect(importRes.reviewLogsRestored, 2);
+      expect(await db2.getMeta('trainer.sets.v1'), '{"test":["это книга."]}');
       expect(safetyFile.existsSync(), isTrue);
       await db2.close();
 

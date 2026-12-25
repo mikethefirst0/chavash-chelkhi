@@ -6,6 +6,7 @@ import '../../../app/widgets/chuvash_icon.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/providers.dart';
 import '../data/lesson_repository.dart';
+import 'personal_trainer.dart';
 
 const _moduleTitles = <int, String>{
   1: 'Базовые опоры и движение',
@@ -22,9 +23,12 @@ const _moduleTitles = <int, String>{
   12: 'Практика: рассказ о прошлом',
   13: 'Практика: умения, разрешения и заказы',
   14: 'Практика: покупки, расписание и дорога',
+  15: 'B1+ · Связный рассказ и уточнение',
+  16: 'B2 · Сравнение и аргументация',
+  17: 'C1 · Дискуссия и критический пересказ',
 };
 
-const _levelFilters = ['Все', 'A0', 'A1', 'A2', 'B1'];
+const _levelFilters = ['Все', 'A0', 'A1', 'A2', 'B1', 'B1+', 'B2', 'C1'];
 
 /// Core and practice modules with level filtering.
 class LessonsCatalogScreen extends ConsumerStatefulWidget {
@@ -157,6 +161,20 @@ class _CatalogBody extends StatelessWidget {
                         ? '0%'
                         : '${((completedTotal / units.length) * 100).round()}%',
                   ),
+                  FilledButton.tonalIcon(
+                    onPressed: () =>
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const PersonalTrainer(),
+                          ),
+                        ),
+                    icon: const Icon(Icons.auto_awesome_outlined),
+                    label: const Text('Персональная тренировка'),
+                  ),
+                  if (const ['B1+', 'B2', 'C1'].contains(selectedLevel))
+                    const Text(
+                      'Уровень задания по устной речи. Опорные фразы взяты из базового курса.',
+                    ),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -230,9 +248,9 @@ class _CatalogBody extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: 4,
                           children: [
-                            Text('Уровень B1+ (дорожная карта)'),
+                            Text('Практикумы B1+ · B2 · C1'),
                             Text(
-                              'После курса: чтение историй, повторение за диктором и монологи.',
+                              'От связного пересказа к дискуссии. Используйте словарь, чтобы подобрать слова для своего ответа.',
                             ),
                           ],
                         ),

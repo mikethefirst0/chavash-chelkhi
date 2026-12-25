@@ -58,7 +58,7 @@ void main() {
     });
 
     test(
-      'prebuilt seed asset has expected schema and all 112 course entries',
+      'prebuilt seed asset has expected schema and all 142 course entries',
       () async {
         final tempDir = Directory.systemTemp.createTempSync(
           'chuvash_seed_test_',
@@ -73,7 +73,7 @@ void main() {
         });
 
         final cardCount = await seedDb.studyCards.count().getSingle();
-        expect(await seedDb.lessons.count().getSingle(), 112);
+        expect(await seedDb.lessons.count().getSingle(), 142);
         expect(await seedDb.lessonPlfs.count().getSingle(), greaterThan(70));
         expect(cardCount, greaterThan(500));
         expect(await seedDb.fsrsStates.count().getSingle(), cardCount);

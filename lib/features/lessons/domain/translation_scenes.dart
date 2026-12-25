@@ -636,6 +636,11 @@ const _review = <List<int>>[
   [33, 12, 20, 24],
   [34, 28, 14, 15],
 ];
+List<SpeechBlock> sourcePhrases(int lesson) => [
+  ..._scenes[lesson - 1].blocks,
+  ..._extended[lesson - 1],
+].expand(sentencePairs).toList();
+
 List<TranslationScene> translationScenes(int lesson) {
   if (isPracticeId(lesson)) {
     final plan = practicePlans[lesson - practiceStart];
