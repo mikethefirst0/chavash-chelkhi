@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- «Древо жизни» (прогресс уровня) -->
+  <path d="M24 46 V8" stroke="#2E6B5E" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 36 L12 28 M24 36 L36 28 M24 26 L14 18 M24 26 L34 18 M24 16 L18 10 M24 16 L30 10"
+        stroke="#2E6B5E" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M12 28 l-3 -3 3 -3 3 3 z M36 28 l-3 -3 3 -3 3 3 z M14 18 l-3 -3 3 -3 3 3 z M34 18 l-3 -3 3 -3 3 3 z" fill="#B71C1C"/>
+  <path d="M24 2 l4 4 -4 4 -4 -4 z" fill="#C68B2C"/>
+  <path d="M14 46 H34" stroke="#C68B2C" stroke-width="3" stroke-linecap="round"/>
+</svg>

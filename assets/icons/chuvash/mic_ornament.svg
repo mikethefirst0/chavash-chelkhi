@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Стилизованный микрофон с чувашским орнаментом (диктовка) -->
+  <rect x="17" y="4" width="14" height="24" rx="7" fill="#B71C1C"/>
+  <path d="M24 9 l3 3 -3 3 -3 -3 z M24 17 l3 3 -3 3 -3 -3 z" fill="#FAF6F0"/>
+  <path d="M11 22 a13 13 0 0 0 26 0" fill="none" stroke="#C68B2C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 35 V43 M16 43 H32" stroke="#C68B2C" stroke-width="3" stroke-linecap="round"/>
+</svg>
